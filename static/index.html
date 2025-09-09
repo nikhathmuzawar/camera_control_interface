@@ -424,8 +424,7 @@ body.dark-mode select {
       </div>
     </div>
   </div>
-
-
+  <script src="https://cdn.webrtc-experiment.com/RecordRTC.js"></script>
   <script>
   async function setCamera() {
     const ip = document.getElementById("cameraIp").value;
@@ -445,15 +444,42 @@ body.dark-mode select {
   }
 
   async function toggleRecording(btn) {
-  const isOn = btn.classList.contains("on");
-  btn.classList.toggle("on", !isOn);
-  btn.style.background = isOn ? "#ddd" : "#e74c3c"; // red when recording
+    const isOn = btn.classList.contains("on");
+    btn.classList.toggle("on", !isOn);
+    btn.style.background = isOn ? "#ddd" : "#e74c3c"; // red when recording
 
-  if (!isOn) {
-    await fetch("/start_recording", { method: "POST" });
-  } else {
-    await fetch("/stop_recording", { method: "POST" });
-  }
+    const videoEl = document.getElementById("video");
+
+    if (!isOn) {
+      // START recording
+      recorder = RecordRTC(videoEl.srcObject, {
+        type: "video",
+        mimeType: "video/webm" // modern browsers support webm
+      });
+      recorder.startRecording();
+      console.log("Recording started...");
+    } else {
+      // STOP recording
+      recorder.stopRecording(() => {
+  const blob = recorder.getBlob();
+
+  // Generate timestamp
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const filename = `recording_${timestamp}.webm`;
+
+  // Trigger download with timestamped name
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;   // 👈 timestamped filename
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  console.log("stopped recording")
+});
+
+    }
 }
 
 </script>

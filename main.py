@@ -244,7 +244,7 @@ async def offer(request: Request):
         "type": pc.localDescription.type,
     }
 
-@app.post("/start_recording")
+"""@app.post("/start_recording")
 async def start_recording():
     global recorder, is_recording
 
@@ -278,7 +278,7 @@ async def stop_recording():
         return {"status": "recording stopped"}
     else:
         return {"status": "no active recording"}
-
+"""
 
 # ------------------ Main ------------------
 if __name__ == "__main__":
